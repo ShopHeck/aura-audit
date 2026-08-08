@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$repo_root"
+
 test -f backend/src/index.ts
 test -f backend/migrations/0001_initial.sql
 test -f backend/wrangler.jsonc
