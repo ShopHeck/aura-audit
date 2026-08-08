@@ -83,6 +83,10 @@ xcodebuild \
   build
 ```
 
+## GitHub iOS build automation
+
+When a pull request into `main` is merged, `.github/workflows/ios-build-after-merge.yml` checks out the exact merge commit, selects Xcode 26.5, regenerates the Xcode project, verifies generated files are committed, and runs the iOS tests on an iPhone 17 Pro simulator. The workflow can also be started manually from the GitHub Actions tab for recovery or validation.
+
 ## iOS backend mode
 
 `AURA_BACKEND_BASE_URL` in `project.yml` points to the deployed production Worker. After changing the URL, run `xcodegen generate` and rebuild. The app calls `/v1/health`, `/v1/modes`, and `/v1/audits`; if the Worker is unavailable, it falls back to local results instead of breaking the scan flow.
