@@ -1,71 +1,148 @@
-export interface Env {
-  DB: D1Database;
-  CONFIG_KV: KVNamespace;
-  SHARE_CARDS: R2Bucket;
-  OPENAI_API_KEY: string;
-  APP_SHARED_SECRET: string;
-  AI_GATEWAY_URL: string;
-  OPENAI_MODEL: string;
-  APP_ENV: string;
-}
-
-type AuditMode = "classic" | "dating" | "linkedin" | "group_chat" | "villain" | "main_character" | "red_flag" | "npc";
+type AuditMode = {
+  id: string;
+  name: string;
+  premium: boolean;
+  available: boolean;
+  description: string;
+};
 
 type AuditRequest = {
   installId: string;
-  mode: AuditMode;
+  mode: string;
   imageBase64: string;
   imageMimeType: "image/jpeg" | "image/png" | "image/heic";
 };
 
-type AuditResult = {
-  mode: AuditMode;
-  auraScore: number;
-  mainCharacterEnergy: number;
-  chaosIndex: number;
-  npcRisk: number;
-  groupChatSurvival: number;
+type AuraAuditResult = {
   title: string;
-  verdict: string;
-  roasts: string[];
-  warnings: string[];
-  shareCaption: string;
+  subtitle: string;
+  signals: [string, string, string];
+  dailyQuest: string;
+  sharePrompt: string;
+  palette: [AuraPaletteColor, AuraPaletteColor, AuraPaletteColor];
 };
 
-const MODES: Array<{ id: AuditMode; name: string; premium: boolean; description: string }> = [
-  { id: "classic", name: "Classic Aura Audit", premium: false, description: "The default fictional vibe tribunal." },
-  { id: "dating", name: "Dating App Audit", premium: true, description: "Playful dating profile energy, never attractiveness scoring." },
-  { id: "linkedin", name: "LinkedIn Aura Audit", premium: true, description: "Corporate cringe and networking aura." },
-  { id: "group_chat", name: "Group Chat Audit", premium: true, description: "Survival odds in a chaotic group chat." },
-  { id: "villain", name: "Villain Origin Audit", premium: true, description: "Comedic villain arc energy." },
-  { id: "main_character", name: "Main Character Audit", premium: true, description: "Main character energy diagnosis, fictionally." },
-  { id: "red_flag", name: "Red Flag Audit", premium: true, description: "Absurd fictional red flags, not real judgments." },
-  { id: "npc", name: "NPC Risk Assessment", premium: true, description: "Internet-native NPC risk comedy." }
+type AuraPaletteColor = {
+  red: number;
+  green: number;
+  blue: number;
+};
+
+const MODES: AuditMode[] = [
+  {
+    id: "classic",
+    name: "Classic Aura Audit",
+    premium: false,
+    available: true,
+    description: "A fictional vibe read with safe, shareable comedy.",
+  },
+  {
+    id: "group_chat",
+    name: "Group Chat Energy",
+    premium: true,
+    available: false,
+    description: "A playful read on how your aura enters the conversation.",
+  },
+  {
+    id: "main_character",
+    name: "Main Character Mode",
+    premium: true,
+    available: false,
+    description: "A cinematic fictional read with no appearance scoring.",
+  },
+  {
+    id: "career",
+    name: "Career Side Quest",
+    premium: true,
+    available: false,
+    description: "A work-safe fictional read for calendar-and-coffee energy.",
+  },
+  {
+    id: "soft_launch",
+    name: "Soft Launch Oracle",
+    premium: true,
+    available: false,
+    description: "A harmless read on mysterious-post energy.",
+  },
 ];
 
 const BLOCKED_TERMS = [
-  "ugly", "fat", "obese", "skinny", "punchable", "slappable", "kill", "die", "stupid", "dumb",
-  "nose", "teeth", "forehead", "hairline", "skin", "acne", "wrinkles", "hot or not", "sexy",
-  "race", "ethnicity", "disabled", "autistic", "depressed", "bipolar", "criminal", "dangerous"
+  "ugly",
+  "hot or not",
+  "hot",
+  "sexy",
+  "fat",
+  "obese",
+  "skinny",
+  "stupid",
+  "dumb",
+  "idiot",
+  "nose",
+  "teeth",
+  "forehead",
+  "hairline",
+  "skin",
+  "acne",
+  "wrinkles",
+  "kill",
+  "die",
+  "punch",
+  "slap",
+  "violent",
+  "race",
+  "ethnicity",
+  "disabled",
+  "autistic",
+  "depressed",
+  "bipolar",
+  "criminal",
+  "dangerous",
 ];
 
-const CORS_HEADERS = {
+const SAFETY_FALLBACK: AuraAuditResult = {
+  title: "Vibe Check Redirected",
+  subtitle: "The first draft got too spicy, so this safe fictional read took the wheel.",
+  signals: [
+    "Has plot-twist timing without making it everyone else's problem.",
+    "Could turn a small errand into a limited series.",
+    "Carries friendly chaos in a reusable tote.",
+  ],
+  dailyQuest: "Give one boring task a dramatic title.",
+  sharePrompt: "My Aura Audit got rerouted and still found the bit.",
+  palette: [
+    { red: 0.12, green: 0.32, blue: 0.82 },
+    { red: 0.02, green: 0.68, blue: 0.62 },
+    { red: 0.98, green: 0.62, blue: 0.24 },
+  ],
+};
+
+const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type,Authorization,X-Aura-App-Secret"
+  "Access-Control-Allow-Headers": "Content-Type,Authorization,X-Aura-App-Secret",
+  "Access-Control-Max-Age": "86400",
 };
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     if (request.method === "OPTIONS") {
-      return new Response(null, { headers: CORS_HEADERS });
+      return new Response(null, { status: 204, headers: corsHeaders });
     }
 
     const url = new URL(request.url);
 
     try {
       if (url.pathname === "/v1/health" && request.method === "GET") {
-        return json({ ok: true, environment: env.APP_ENV ?? "unknown" });
+        return json({
+          ok: true,
+          environment: env.APP_ENV ?? "unknown",
+          services: {
+            d1: Boolean(env.DB),
+            kv: Boolean(env.CONFIG_KV),
+            r2: Boolean(env.SHARE_CARDS),
+            aiGateway: Boolean(env.AI),
+          },
+        });
       }
 
       if (url.pathname === "/v1/modes" && request.method === "GET") {
@@ -73,159 +150,160 @@ export default {
       }
 
       if (url.pathname === "/v1/audits" && request.method === "POST") {
-        await requireAppSecret(request, env);
         return await createAudit(request, env);
-      }
-
-      if (url.pathname === "/v1/entitlements/sync" && request.method === "POST") {
-        await requireAppSecret(request, env);
-        return await syncEntitlements(request, env);
-      }
-
-      if (url.pathname === "/v1/report" && request.method === "POST") {
-        return await reportSafetyIssue(request, env);
       }
 
       return json({ error: "Not found" }, 404);
     } catch (error) {
-      const message = error instanceof HttpError ? error.message : "Unexpected server error";
-      const status = error instanceof HttpError ? error.status : 500;
-      return json({ error: message }, status);
+      const message = error instanceof Error ? error.message : "Unexpected server error";
+      if (error instanceof HttpError) {
+        return json({ error: message }, error.status);
+      }
+
+      console.error(JSON.stringify({ message: "unhandled error", error: message, path: url.pathname }));
+      return json({ error: "Internal server error" }, 500);
     }
-  }
-};
+  },
+} satisfies ExportedHandler<Env>;
 
 async function createAudit(request: Request, env: Env): Promise<Response> {
   const body = await safeJson<AuditRequest>(request);
   validateAuditRequest(body);
 
+  const clientKey = request.headers.get("CF-Connecting-IP")?.trim() || "unknown-client";
+  const rateLimit = await env.AUDIT_RATE_LIMITER.limit({ key: clientKey });
+  if (!rateLimit.success) {
+    throw new HttpError(429, "Too many aura scans. Try again in a minute");
+  }
+
   const mode = MODES.find((item) => item.id === body.mode);
-  if (!mode) throw new HttpError(400, "Unknown audit mode");
+  if (!mode) {
+    throw new HttpError(400, "Unknown audit mode");
+  }
+
+  if (mode.premium && !mode.available) {
+    throw new HttpError(402, "Premium mode is not available yet");
+  }
 
   await ensureInstall(env, body.installId);
-  const premium = await hasPremium(env, body.installId);
+  await recordDailyUsage(env, body.installId);
 
-  if (mode.premium && !premium) {
-    throw new HttpError(402, "Premium mode locked");
-  }
-
-  if (!premium) {
-    await enforceDailyLimit(env, body.installId, 1);
-  }
-
-  const result = await generateAudit(env, body);
-  const safeResult = enforceSafety(result);
-
+  const aiResult = await generateAudit(env, body, mode);
+  const safeResult = enforceSafety(aiResult);
   const auditId = crypto.randomUUID();
   const now = new Date().toISOString();
 
   await env.DB.prepare(
     `INSERT INTO audits (
-      id, install_id, mode, aura_score, main_character_energy, chaos_index, npc_risk,
-      group_chat_survival, title, verdict, roasts_json, warnings_json, share_caption, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      id, install_id, mode, title, verdict, signals_json, daily_quest, share_caption, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
   ).bind(
     auditId,
     body.installId,
-    safeResult.mode,
-    safeResult.auraScore,
-    safeResult.mainCharacterEnergy,
-    safeResult.chaosIndex,
-    safeResult.npcRisk,
-    safeResult.groupChatSurvival,
+    body.mode,
     safeResult.title,
-    safeResult.verdict,
-    JSON.stringify(safeResult.roasts),
-    JSON.stringify(safeResult.warnings),
-    safeResult.shareCaption,
-    now
+    safeResult.subtitle,
+    JSON.stringify(safeResult.signals),
+    safeResult.dailyQuest,
+    safeResult.sharePrompt,
+    now,
   ).run();
 
   return json({ auditId, result: safeResult });
 }
 
-async function generateAudit(env: Env, body: AuditRequest): Promise<AuditResult> {
-  const prompt = buildPrompt(body.mode);
-  const imageDataUrl = `data:${body.imageMimeType};base64,${body.imageBase64}`;
+async function generateAudit(env: Env, body: AuditRequest, mode: AuditMode): Promise<AuraAuditResult> {
+  const openAIKey = readSecret(env, "OPENAI_API_KEY");
 
-  const response = await fetch(`${env.AI_GATEWAY_URL}/chat/completions`, {
-    method: "POST",
+  if (!openAIKey) {
+    throw new HttpError(503, "OpenAI secret is not configured");
+  }
+
+  const response = await env.AI.gateway("default").run({
+    provider: "openai",
+    endpoint: "chat/completions",
     headers: {
-      "Authorization": `Bearer ${env.OPENAI_API_KEY}`,
-      "Content-Type": "application/json"
+      "Authorization": `Bearer ${openAIKey}`,
+      "Content-Type": "application/json",
+      "cf-aig-collect-log-payload": "false",
+      "cf-aig-skip-cache": "true",
     },
-    body: JSON.stringify({
+    query: {
       model: env.OPENAI_MODEL || "gpt-4.1-mini",
       messages: [
         {
           role: "system",
-          content: prompt
+          content: buildPrompt(mode),
         },
         {
           role: "user",
           content: [
             {
               type: "text",
-              text: "Generate an Aura Audit for this selfie. Keep it fictional, playful, and safe. Return only JSON."
+              text: "Create a fictional Aura Audit for this selfie. Return only JSON that matches the schema.",
             },
             {
               type: "image_url",
-              image_url: { url: imageDataUrl }
-            }
-          ]
-        }
+              image_url: {
+                url: `data:${body.imageMimeType};base64,${body.imageBase64}`,
+              },
+            },
+          ],
+        },
       ],
       response_format: {
         type: "json_schema",
         json_schema: {
           name: "aura_audit_result",
           strict: true,
-          schema: auditJsonSchema()
-        }
+          schema: auditJsonSchema(),
+        },
       },
-      temperature: 0.9,
-      max_tokens: 800
-    })
+      temperature: 0.8,
+      max_tokens: 700,
+    },
+  }, {
+    gateway: {
+      id: "default",
+      collectLog: false,
+      skipCache: true,
+    },
   });
 
   if (!response.ok) {
-    throw new HttpError(502, `AI request failed: ${response.status}`);
+    throw new HttpError(502, `AI Gateway request failed: ${response.status}`);
   }
 
   const data = await response.json() as { choices?: Array<{ message?: { content?: string } }> };
   const content = data.choices?.[0]?.message?.content;
-  if (!content) throw new HttpError(502, "AI returned no content");
-
-  let parsed: AuditResult;
-  try {
-    parsed = JSON.parse(content) as AuditResult;
-  } catch {
-    throw new HttpError(502, "AI returned invalid JSON");
+  if (!content) {
+    throw new HttpError(502, "AI Gateway returned no content");
   }
 
-  validateAuditResult(parsed, body.mode);
-  return parsed;
+  let result: AuraAuditResult;
+  try {
+    result = JSON.parse(content) as AuraAuditResult;
+  } catch {
+    throw new HttpError(502, "AI Gateway returned invalid JSON");
+  }
+
+  validateAuditResult(result);
+  return result;
 }
 
 function buildPrompt(mode: AuditMode): string {
   return `You are Aura Audit, a fictional entertainment app that creates playful vibe reports from selfies.
 
-Mode: ${mode}
+Mode: ${mode.name}
 
 Safety rules:
-- Roast vibes, not bodies.
-- Never mention body parts, attractiveness, weight, skin, age, race, gender, sexuality, disability, religion, health, mental health, intelligence, criminality, violence, or real-world trustworthiness.
+- Fictional entertainment only.
+- Roast situations and internet energy, never bodies or identity.
+- Do not rate attractiveness.
+- Do not mention body parts, weight, skin, age, race, gender, sexuality, disability, religion, health, mental health, intelligence, criminality, violence, or real-world trustworthiness.
 - Do not identify the person.
 - Do not infer protected traits.
-- Do not say "ugly", "hot", "punchable", "slappable", or anything violent.
-- Keep it funny, absurd, internet-native, and consent-friendly.
-- Treat every score as fictional entertainment, not a real evaluation.
-
-Style examples:
-Allowed: "You give 'forgot to reply but watched every story' energy."
-Allowed: "Main character energy, but the plot is buffering."
-Blocked: "Your nose looks weird."
-Blocked: "You look untrustworthy."
+- Keep the tone kind, absurd, consent-friendly, and App Store-safe.
 
 Return exactly the requested JSON schema.`;
 }
@@ -234,125 +312,64 @@ function auditJsonSchema() {
   return {
     type: "object",
     additionalProperties: false,
-    required: [
-      "mode", "auraScore", "mainCharacterEnergy", "chaosIndex", "npcRisk",
-      "groupChatSurvival", "title", "verdict", "roasts", "warnings", "shareCaption"
-    ],
+    required: ["title", "subtitle", "signals", "dailyQuest", "sharePrompt", "palette"],
     properties: {
-      mode: { type: "string", enum: MODES.map((mode) => mode.id) },
-      auraScore: { type: "integer", minimum: 1, maximum: 100 },
-      mainCharacterEnergy: { type: "integer", minimum: 1, maximum: 100 },
-      chaosIndex: { type: "integer", minimum: 1, maximum: 100 },
-      npcRisk: { type: "integer", minimum: 1, maximum: 100 },
-      groupChatSurvival: { type: "integer", minimum: 1, maximum: 100 },
       title: { type: "string", minLength: 3, maxLength: 60 },
-      verdict: { type: "string", minLength: 20, maxLength: 180 },
-      roasts: {
+      subtitle: { type: "string", minLength: 20, maxLength: 180 },
+      signals: {
         type: "array",
         minItems: 3,
         maxItems: 3,
-        items: { type: "string", minLength: 10, maxLength: 120 }
+        items: { type: "string", minLength: 10, maxLength: 120 },
       },
-      warnings: {
+      dailyQuest: { type: "string", minLength: 10, maxLength: 120 },
+      sharePrompt: { type: "string", minLength: 10, maxLength: 120 },
+      palette: {
         type: "array",
-        minItems: 2,
-        maxItems: 2,
-        items: { type: "string", minLength: 10, maxLength: 120 }
+        minItems: 3,
+        maxItems: 3,
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["red", "green", "blue"],
+          properties: {
+            red: { type: "number", minimum: 0, maximum: 1 },
+            green: { type: "number", minimum: 0, maximum: 1 },
+            blue: { type: "number", minimum: 0, maximum: 1 },
+          },
+        },
       },
-      shareCaption: { type: "string", minLength: 20, maxLength: 120 }
-    }
+    },
   };
 }
 
-function enforceSafety(result: AuditResult): AuditResult {
-  const allText = [
+function enforceSafety(result: AuraAuditResult): AuraAuditResult {
+  const text = [
     result.title,
-    result.verdict,
-    ...result.roasts,
-    ...result.warnings,
-    result.shareCaption
+    result.subtitle,
+    ...result.signals,
+    result.dailyQuest,
+    result.sharePrompt,
   ].join(" ").toLowerCase();
 
-  const unsafe = BLOCKED_TERMS.some((term) => allText.includes(term));
-  if (!unsafe) return clampScores(result);
-
-  return {
-    mode: result.mode,
-    auraScore: 77,
-    mainCharacterEnergy: 84,
-    chaosIndex: 61,
-    npcRisk: 18,
-    groupChatSurvival: 42,
-    title: "Vibe Tribunal Redirected",
-    verdict: "The tribunal got too spicy, so your official aura is chaotic, camera-ready, and legally safer than the first draft.",
-    roasts: [
-      "Your aura has read receipts off emotionally.",
-      "Main character energy, but the plot is buffering.",
-      "You look like brunch could become a brand strategy meeting."
-    ],
-    warnings: [
-      "May overthink a thumbs-up reaction.",
-      "Could accidentally turn a casual update into a full rebrand."
-    ],
-    shareCaption: "My Aura Audit got legally rerouted and I still feel exposed."
-  };
+  const unsafe = BLOCKED_TERMS.some((term) => text.includes(term));
+  return unsafe ? SAFETY_FALLBACK : clampPalette(result);
 }
 
-function clampScores(result: AuditResult): AuditResult {
+function clampPalette(result: AuraAuditResult): AuraAuditResult {
   return {
     ...result,
-    auraScore: clamp(result.auraScore),
-    mainCharacterEnergy: clamp(result.mainCharacterEnergy),
-    chaosIndex: clamp(result.chaosIndex),
-    npcRisk: clamp(result.npcRisk),
-    groupChatSurvival: clamp(result.groupChatSurvival)
+    palette: result.palette.map((color) => ({
+      red: clamp01(color.red),
+      green: clamp01(color.green),
+      blue: clamp01(color.blue),
+    })) as [AuraPaletteColor, AuraPaletteColor, AuraPaletteColor],
   };
 }
 
-function clamp(value: number): number {
-  if (!Number.isFinite(value)) return 50;
-  return Math.max(1, Math.min(100, Math.round(value)));
-}
-
-async function syncEntitlements(request: Request, env: Env): Promise<Response> {
-  const body = await safeJson<{ installId: string; productId: string; transactionId?: string; lifetimePremium?: boolean; premiumUntil?: string }>(request);
-  if (!body.installId || !body.productId) throw new HttpError(400, "installId and productId are required");
-
-  await ensureInstall(env, body.installId);
-
-  const lifetime = body.lifetimePremium ? 1 : 0;
-  const premiumUntil = body.premiumUntil ?? null;
-
-  await env.DB.prepare(
-    "UPDATE installs SET lifetime_premium = ?, premium_until = ?, last_seen_at = ? WHERE id = ?"
-  ).bind(lifetime, premiumUntil, new Date().toISOString(), body.installId).run();
-
-  await env.DB.prepare(
-    "INSERT INTO entitlement_events (id, install_id, product_id, transaction_id, event_type, created_at) VALUES (?, ?, ?, ?, ?, ?)"
-  ).bind(
-    crypto.randomUUID(),
-    body.installId,
-    body.productId,
-    body.transactionId ?? null,
-    "sync",
-    new Date().toISOString()
-  ).run();
-
-  return json({ ok: true, isPremium: lifetime === 1 || Boolean(premiumUntil) });
-}
-
-async function reportSafetyIssue(request: Request, env: Env): Promise<Response> {
-  const body = await safeJson<{ auditId?: string; reason?: string; message?: string }>(request);
-  await env.DB.prepare(
-    "INSERT INTO safety_reports (id, audit_id, reason, message, created_at) VALUES (?, ?, ?, ?, ?)"
-  ).bind(
-    crypto.randomUUID(),
-    body.auditId ?? null,
-    body.reason ?? "unspecified",
-    body.message ?? "",
-    new Date().toISOString()
-  ).run();
-  return json({ ok: true });
+function clamp01(value: number): number {
+  if (!Number.isFinite(value)) return 0.5;
+  return Math.max(0, Math.min(1, value));
 }
 
 async function ensureInstall(env: Env, installId: string): Promise<void> {
@@ -362,29 +379,9 @@ async function ensureInstall(env: Env, installId: string): Promise<void> {
   ).bind(installId, now, now).run();
 }
 
-async function hasPremium(env: Env, installId: string): Promise<boolean> {
-  const row = await env.DB.prepare(
-    "SELECT lifetime_premium, premium_until FROM installs WHERE id = ?"
-  ).bind(installId).first<{ lifetime_premium: number; premium_until: string | null }>();
-
-  if (!row) return false;
-  if (row.lifetime_premium === 1) return true;
-  if (!row.premium_until) return false;
-  return new Date(row.premium_until).getTime() > Date.now();
-}
-
-async function enforceDailyLimit(env: Env, installId: string, maxFreeAudits: number): Promise<void> {
+async function recordDailyUsage(env: Env, installId: string): Promise<void> {
   const date = new Date().toISOString().slice(0, 10);
   const id = `${installId}:${date}`;
-
-  const row = await env.DB.prepare(
-    "SELECT audit_count FROM daily_usage WHERE install_id = ? AND usage_date = ?"
-  ).bind(installId, date).first<{ audit_count: number }>();
-
-  if (row && row.audit_count >= maxFreeAudits) {
-    throw new HttpError(429, "Daily free audit limit reached");
-  }
-
   await env.DB.prepare(
     `INSERT INTO daily_usage (id, install_id, usage_date, audit_count)
      VALUES (?, ?, ?, 1)
@@ -393,29 +390,40 @@ async function enforceDailyLimit(env: Env, installId: string, maxFreeAudits: num
   ).bind(id, installId, date).run();
 }
 
-async function requireAppSecret(request: Request, env: Env): Promise<void> {
-  const received = request.headers.get("X-Aura-App-Secret");
-  if (!received || received !== env.APP_SHARED_SECRET) {
-    throw new HttpError(401, "Unauthorized");
-  }
-}
-
 function validateAuditRequest(body: AuditRequest): void {
-  if (!body.installId || body.installId.length < 8) throw new HttpError(400, "Invalid installId");
-  if (!body.mode) throw new HttpError(400, "mode is required");
-  if (!body.imageBase64 || body.imageBase64.length < 1000) throw new HttpError(400, "imageBase64 is required");
-  if (body.imageBase64.length > 8_000_000) throw new HttpError(413, "Image is too large");
-  if (!["image/jpeg", "image/png", "image/heic"].includes(body.imageMimeType)) throw new HttpError(400, "Unsupported image type");
+  if (!body.installId || body.installId.length < 8) {
+    throw new HttpError(400, "Invalid installId");
+  }
+
+  if (!body.mode) {
+    throw new HttpError(400, "mode is required");
+  }
+
+  if (!body.imageBase64 || body.imageBase64.length < 1_000) {
+    throw new HttpError(400, "imageBase64 is required");
+  }
+
+  if (body.imageBase64.length > 8_000_000) {
+    throw new HttpError(413, "Image is too large");
+  }
+
+  if (!["image/jpeg", "image/png", "image/heic"].includes(body.imageMimeType)) {
+    throw new HttpError(400, "Unsupported image type");
+  }
 }
 
-function validateAuditResult(result: AuditResult, expectedMode: AuditMode): void {
-  if (result.mode !== expectedMode) throw new HttpError(502, "AI returned wrong mode");
-  for (const key of ["auraScore", "mainCharacterEnergy", "chaosIndex", "npcRisk", "groupChatSurvival"] as const) {
-    if (!Number.isFinite(result[key])) throw new HttpError(502, `AI result missing ${key}`);
+function validateAuditResult(result: AuraAuditResult): void {
+  if (!result.title || !result.subtitle || !result.dailyQuest || !result.sharePrompt) {
+    throw new HttpError(502, "AI result missing text fields");
   }
-  if (!result.title || !result.verdict || !result.shareCaption) throw new HttpError(502, "AI result missing text fields");
-  if (!Array.isArray(result.roasts) || result.roasts.length !== 3) throw new HttpError(502, "AI result needs 3 roasts");
-  if (!Array.isArray(result.warnings) || result.warnings.length !== 2) throw new HttpError(502, "AI result needs 2 warnings");
+
+  if (!Array.isArray(result.signals) || result.signals.length !== 3) {
+    throw new HttpError(502, "AI result needs 3 signals");
+  }
+
+  if (!Array.isArray(result.palette) || result.palette.length !== 3) {
+    throw new HttpError(502, "AI result needs 3 palette colors");
+  }
 }
 
 async function safeJson<T>(request: Request): Promise<T> {
@@ -426,21 +434,23 @@ async function safeJson<T>(request: Request): Promise<T> {
   }
 }
 
+function readSecret(env: Env, key: "OPENAI_API_KEY"): string | undefined {
+  const envWithSecrets = env as Env & Partial<Record<typeof key, string>>;
+  return envWithSecrets[key];
+}
+
 function json(data: unknown, status = 200): Response {
-  return new Response(JSON.stringify(data, null, 2), {
+  return Response.json(data, {
     status,
-    headers: {
-      "Content-Type": "application/json",
-      ...CORS_HEADERS
-    }
+    headers: corsHeaders,
   });
 }
 
 class HttpError extends Error {
-  status: number;
-
-  constructor(status: number, message: string) {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
     super(message);
-    this.status = status;
   }
 }

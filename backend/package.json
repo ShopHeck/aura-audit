@@ -1,18 +1,21 @@
 {
   "name": "aura-audit-worker",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
+    "check": "tsc --noEmit && vitest run",
+    "test": "vitest run",
     "db:migrate:local": "wrangler d1 migrations apply aura_audit_d1 --local",
-    "db:migrate:prod": "wrangler d1 migrations apply aura_audit_d1 --remote",
+    "db:migrate:remote": "wrangler d1 migrations apply aura_audit_d1 --remote",
     "types": "wrangler types"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "latest",
+    "@types/node": "^26.0.0",
     "typescript": "latest",
+    "vitest": "latest",
     "wrangler": "latest"
   }
 }

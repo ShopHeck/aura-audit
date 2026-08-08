@@ -1,0 +1,15 @@
+.DS_Store
+.derivedData/
+DerivedData/
+node_modules/
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+*.xcuserstate
+xcuserdata/
+*.moved-aside
+
+# Stale pre-XcodeGen project copy retained locally for reference.
+AuraAudit 2.xcodeproj/

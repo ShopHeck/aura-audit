@@ -4,8 +4,8 @@ Aura Audit is an entertainment app that generates fictional, humorous vibe repor
 
 It does not evaluate attractiveness, identity, protected traits, health, psychology, intelligence, or real-world character. Users are instructed to upload only themselves or images they have permission to use.
 
-The app has no public feed, public voting, leaderboard, or hot-or-not ranking. Selfies are processed only to generate the result and are not publicly posted or stored by default.
+The app has no public feed, public voting, leaderboard, or hot-or-not ranking. Selfies are sent through the Aura Audit backend only to generate the requested result. Raw image bytes are not written to the app database or included on the share card.
 
-Premium unlocks use StoreKit 2. Ads are shown through AdMob only to non-premium users and are not targeted using selfie, face, or audit data.
+The current build does not display advertising and does not offer in-app purchases. Future monetization work remains gated behind separate implementation and App Store configuration.
 
-A demo result is available in the app for review under "Use Demo Result for App Review".
+If the live audit service is unavailable, the app uses a safe local fallback so the core review path remains usable.

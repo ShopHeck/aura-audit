@@ -1,0 +1,47 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "aura-audit-worker",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-08",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "vars": {
+    "APP_ENV": "production",
+    "OPENAI_MODEL": "gpt-4.1-mini"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "aura_audit_d1",
+      "database_id": "a474239d-b676-4ac9-ab4e-e8b5aa1cfccc"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "CONFIG_KV",
+      "id": "9b2c7c783755484ba775e7785d2cb05b"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "SHARE_CARDS",
+      "bucket_name": "aura-audit-sharecards-r2"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "AUDIT_RATE_LIMITER",
+      "namespace_id": "71020260808",
+      "simple": {
+        "limit": 10,
+        "period": 60
+      }
+    }
+  ]
+}
