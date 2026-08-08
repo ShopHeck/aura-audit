@@ -2,7 +2,11 @@ import SwiftUI
 
 struct SettingsView: View {
     let backendStatus: BackendConnectionStatus
+    let journeyEntryCount: Int
     let onRefreshBackend: () -> Void
+    let onClearJourney: () -> Void
+
+    @State private var isShowingClearConfirmation = false
 
     private let privacyURL = URL(string: "https://example.com/aura-audit/privacy")!
     private let supportURL = URL(string: "https://example.com/aura-audit/support")!
@@ -27,6 +31,27 @@ struct SettingsView: View {
                             title: "Selfie handling",
                             detail: "Raw selfies aren’t stored by default."
                         )
+
+                        SettingsRow(
+                            icon: "book.closed.fill",
+                            color: AuraTheme.violet,
+                            title: "Aura Journey",
+                            detail: journeyEntryCount == 1
+                                ? "1 generated moment stored privately on this device"
+                                : "\(journeyEntryCount) generated moments stored privately on this device"
+                        )
+
+                        if journeyEntryCount > 0 {
+                            Button(role: .destructive) {
+                                isShowingClearConfirmation = true
+                            } label: {
+                                Label("Clear Aura Journey", systemImage: "trash")
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundStyle(AuraTheme.danger)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.vertical, 6)
+                            }
+                        }
 
                         Link(destination: privacyURL) {
                             SettingsRow(
@@ -104,6 +129,12 @@ struct SettingsView: View {
         }
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
+        .alert("Clear your Aura Journey?", isPresented: $isShowingClearConfirmation) {
+            Button("Cancel", role: .cancel) {}
+            Button("Clear Journey", role: .destructive, action: onClearJourney)
+        } message: {
+            Text("This permanently removes every saved aura and completed side quest from this device. Your live AI connection is not affected.")
+        }
     }
 
     private func settingsSection<Content: View>(
@@ -200,6 +231,11 @@ private struct SettingsRow: View {
 
 #Preview {
     NavigationStack {
-        SettingsView(backendStatus: .mockFallback, onRefreshBackend: {})
+        SettingsView(
+            backendStatus: .mockFallback,
+            journeyEntryCount: 3,
+            onRefreshBackend: {},
+            onClearJourney: {}
+        )
     }
 }

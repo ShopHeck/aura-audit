@@ -3,9 +3,23 @@ import UIKit
 
 struct ResultView: View {
     let result: AuraAuditResult
-    let onRestart: () -> Void
+    let isQuestCompleted: Bool
+    let onQuestComplete: (() -> Void)?
+    let onRestart: (() -> Void)?
 
     @State private var shareCard: ShareCardItem?
+
+    init(
+        result: AuraAuditResult,
+        isQuestCompleted: Bool = false,
+        onQuestComplete: (() -> Void)? = nil,
+        onRestart: (() -> Void)?
+    ) {
+        self.result = result
+        self.isQuestCompleted = isQuestCompleted
+        self.onQuestComplete = onQuestComplete
+        self.onRestart = onRestart
+    }
 
     private var auraColors: [Color] {
         result.palette.map(\.color)
@@ -30,10 +44,12 @@ struct ResultView: View {
                         .buttonStyle(AuraButtonStyle())
                         .accessibilityIdentifier("createShareCardButton")
 
-                        Button(action: onRestart) {
-                            Label("Scan another photo", systemImage: "arrow.counterclockwise")
+                        if let onRestart {
+                            Button(action: onRestart) {
+                                Label("Scan another photo", systemImage: "arrow.counterclockwise")
+                            }
+                            .buttonStyle(AuraButtonStyle(isProminent: false))
                         }
-                        .buttonStyle(AuraButtonStyle(isProminent: false))
                     }
 
                     Text(result.disclaimer)
@@ -154,32 +170,58 @@ struct ResultView: View {
     }
 
     private var questSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 10) {
-                Image(systemName: "flag.checkered")
-                    .font(.headline.weight(.black))
-                Text("Today’s side quest")
-                    .font(.headline.weight(.black))
+        Button {
+            guard !isQuestCompleted else { return }
+            onQuestComplete?()
+        } label: {
+            VStack(alignment: .leading, spacing: 13) {
+                HStack(spacing: 10) {
+                    Image(systemName: isQuestCompleted ? "checkmark" : "flag.checkered")
+                        .font(.headline.weight(.black))
+                        .frame(width: 34, height: 34)
+                        .background(AuraTheme.sunshine.opacity(isQuestCompleted ? 0.16 : 0.08))
+                        .clipShape(Circle())
+                        .overlay {
+                            Circle()
+                                .stroke(AuraTheme.sunshine.opacity(isQuestCompleted ? 0.92 : 0.28), lineWidth: 2)
+                        }
+                        .symbolEffect(.bounce, value: isQuestCompleted)
+
+                    Text(isQuestCompleted ? "Quest complete" : "Today’s side quest")
+                        .font(.headline.weight(.black))
+
+                    Spacer()
+
+                    if !isQuestCompleted {
+                        Text("MARK DONE")
+                            .font(.caption2.weight(.black))
+                    }
+                }
+                .foregroundStyle(AuraTheme.sunshine)
+
+                Text(result.dailyQuest)
+                    .font(.title3.weight(.bold))
+                    .foregroundStyle(AuraTheme.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Text(isQuestCompleted ? "A small action, fully yours." : result.sharePrompt)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(AuraTheme.mutedInk)
+                    .multilineTextAlignment(.leading)
             }
-            .foregroundStyle(AuraTheme.sunshine)
-
-            Text(result.dailyQuest)
-                .font(.title3.weight(.bold))
-                .foregroundStyle(AuraTheme.ink)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Text(result.sharePrompt)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(AuraTheme.mutedInk)
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(AuraTheme.sunshine.opacity(isQuestCompleted ? 0.12 : 0.08))
+            .clipShape(RoundedRectangle(cornerRadius: AuraTheme.cornerRadius, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: AuraTheme.cornerRadius, style: .continuous)
+                    .stroke(AuraTheme.sunshine.opacity(isQuestCompleted ? 0.56 : 0.30), lineWidth: 1)
+            }
         }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AuraTheme.sunshine.opacity(0.10))
-        .clipShape(RoundedRectangle(cornerRadius: AuraTheme.cornerRadius, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: AuraTheme.cornerRadius, style: .continuous)
-                .stroke(AuraTheme.sunshine.opacity(0.34), lineWidth: 1)
-        }
+        .buttonStyle(.plain)
+        .sensoryFeedback(.success, trigger: isQuestCompleted)
+        .accessibilityHint(isQuestCompleted ? "Completed" : "Marks this side quest complete")
     }
 }
 
@@ -206,6 +248,6 @@ private extension Array where Element == Color {
 
 #Preview {
     NavigationStack {
-        ResultView(result: .fixture, onRestart: {})
+        ResultView(result: .fixture, onQuestComplete: {}, onRestart: {})
     }
 }

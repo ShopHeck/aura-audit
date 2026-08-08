@@ -16,7 +16,7 @@ struct AuraPaletteColor: Codable, Equatable {
     }
 }
 
-struct AuraAuditResult: Equatable, Identifiable {
+struct AuraAuditResult: Codable, Equatable, Identifiable {
     let id: UUID
     let title: String
     let subtitle: String
