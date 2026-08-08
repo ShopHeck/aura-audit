@@ -1,0 +1,49 @@
+name: AuraAudit
+options:
+  minimumXcodeGenVersion: 2.42.0
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: ""
+targets:
+  AuraAudit:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: AuraAudit
+    info:
+      path: AuraAudit/Support/Info.plist
+      properties:
+        CFBundleDisplayName: Aura Audit
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        LSRequiresIPhoneOS: true
+        NSCameraUsageDescription: Aura Audit may let you take a selfie for a fictional entertainment result. Camera images are not stored by default.
+        NSPhotoLibraryUsageDescription: Aura Audit lets you choose a selfie for a fictional entertainment result. Photos are not stored by default.
+        AURA_BACKEND_BASE_URL: "https://aura-audit-worker.michaelheckert.workers.dev"
+        UIApplicationSupportsIndirectInputEvents: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.heckholdings.auraaudit
+        GENERATE_INFOPLIST_FILE: NO
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+  AuraAuditTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: AuraAuditTests
+    dependencies:
+      - target: AuraAudit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.heckholdings.auraaudit.tests
+        GENERATE_INFOPLIST_FILE: YES
