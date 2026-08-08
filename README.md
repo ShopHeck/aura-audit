@@ -11,6 +11,8 @@ Aura Audit is an iOS-first SwiftUI entertainment app with a live Cloudflare Work
 - Mock face-validation service
 - Loading screen with rotating funny messages
 - Live AI Aura Audit result screen with resilient local fallback
+- Private local Aura Journal with seven-day momentum
+- Side-quest completion feedback and a 12-tone Aura Spectrum
 - 1080x1920 vertical share-card renderer
 - Settings screen with privacy/support links
 - Cloudflare-ready backend client for `/v1/health` and `/v1/modes`
@@ -18,7 +20,7 @@ Aura Audit is an iOS-first SwiftUI entertainment app with a live Cloudflare Work
 - Deployed Worker with D1, KV, R2, AI Gateway, and per-IP rate limiting
 - Worker `/v1/audits` route with strict JSON schema, blocked-term safety fallback, and metadata-only D1 writes
 - Local D1 migration for install, audit, entitlement, usage, and safety-report metadata
-- Empty privacy manifest for the current no-tracking, no-collection prototype
+- Privacy manifest declaring app-private UserDefaults use with Apple required reason `CA92.1`
 
 ## App Store safety posture
 
@@ -27,6 +29,7 @@ Aura Audit is an iOS-first SwiftUI entertainment app with a live Cloudflare Work
 - The app does not insult body features.
 - The app does not make health, identity, or worth claims.
 - Raw selected photos are kept in memory for the current prototype and are not stored by default.
+- Aura Journey stores generated text, colors, timestamps, and quest completion locally; it never stores the selfie and can be cleared from Settings.
 - AI calls go through the Cloudflare Worker only. Do not put OpenAI keys or backend secrets in the iOS app.
 - The Worker stores audit metadata only; it does not store raw image bytes.
 

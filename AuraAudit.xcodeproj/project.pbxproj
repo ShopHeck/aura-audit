@@ -11,9 +11,12 @@
 		03E0F3CFB2869818000E510A /* LoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D9352AAFEE88144201B03FC /* LoadingView.swift */; };
 		0DA07DF0A15EBC0858B08D20 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 460317E1B824BD78FF63756E /* SettingsView.swift */; };
 		108A96AD22A195949ABA3CB0 /* BackendModeProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7365346284904FED92FD9F35 /* BackendModeProvider.swift */; };
+		19EB64BCC5E2BDAC70F0DA58 /* AuraJourneyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B16F3DA91DDA9482618EA417 /* AuraJourneyStore.swift */; };
 		1E91A815BA007A49F0E1B467 /* AuraAuditService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E190689E8192A894D2A51FF /* AuraAuditService.swift */; };
+		21305324D165CD09C856CDFC /* AuraJourneyStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EC4947EF17567C8371B5110 /* AuraJourneyStoreTests.swift */; };
 		269D77FEEF6E2136C039C999 /* AuraBackendClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 750F39EFDD0EAAF16422C00C /* AuraBackendClient.swift */; };
 		2DFEE7BA614A65EDBACF3A31 /* AuraOrb.swift in Sources */ = {isa = PBXBuildFile; fileRef = B55D7A9C3DDE03DAD5133113 /* AuraOrb.swift */; };
+		336E290DA5B5E28BC8292DA0 /* AuraJourney.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8897C4F4D2AEE08451FC6140 /* AuraJourney.swift */; };
 		3B85BB617AD690D519C1D630 /* AuraRouteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF9BE8384FAF22326C821D78 /* AuraRouteTests.swift */; };
 		3D1FC50EB12B246634791175 /* AuraButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6BB8DA81B46C116E02ED786 /* AuraButtonStyle.swift */; };
 		494651D81C3E157B0208772B /* ConsentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 237428259A1A713281798240 /* ConsentView.swift */; };
@@ -32,9 +35,13 @@
 		90DE13423B9FD41D89CEA435 /* BackendConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = C23387852C72560EAC63BC5D /* BackendConfiguration.swift */; };
 		90FA96331850C5EC9943D696 /* AuraBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = C26CE154829E76A742386848 /* AuraBackground.swift */; };
 		A1FF791F2C00A96DF3B64A63 /* RemoteAuraAuditServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8E14D6081FFF8E1A2041841 /* RemoteAuraAuditServiceTests.swift */; };
+		BC7DB53B3C7EB66F55756EF5 /* JourneyConstellationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B3662028EB1650672050E2C /* JourneyConstellationView.swift */; };
+		CEDFAAE95605A5E825BAB51A /* JournalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2597716931B753E88FEED06 /* JournalView.swift */; };
 		D3B6FDA2B9F0370AD9853C55 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C4F5D36274173AF546F493A /* HomeView.swift */; };
+		E8ACB1C73C39776F30A329CE /* AuraJourneyPersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 555200CC35358A32C249CC58 /* AuraJourneyPersistence.swift */; };
 		EB89FACD3CDBB1645E2F36D1 /* InfoPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94E7C5DF2D3BB44964BC7167 /* InfoPanel.swift */; };
 		F26C3562C5F583036F7BDE2A /* AuditMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C72481ED05266C96F21E3EA /* AuditMode.swift */; };
+		F831F3B5FB6695F66260E639 /* SpectrumView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65DB711A02ECF59EA6C5E5C9 /* SpectrumView.swift */; };
 		FA25CE37961D50C88AEE359B /* PhotoCaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64771DAFF26EB60200AE1FD1 /* PhotoCaptureView.swift */; };
 		FE6CDF2396B43CA5C532F18D /* BackendModeProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F625A1BD0240BAA7A6F0C516 /* BackendModeProviderTests.swift */; };
 		FFD6CD047527EF28DDF2BECD /* AuraAuditResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = C736E3D6E14FABBC6697D815 /* AuraAuditResult.swift */; };
@@ -65,18 +72,25 @@
 		53DBE1A54D4EF4A3B7E17AE1 /* MockFaceValidationServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockFaceValidationServiceTests.swift; sourceTree = "<group>"; };
 		5470D6186E5AB2A8B8EF4BE6 /* AuraAuditApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuraAuditApp.swift; sourceTree = "<group>"; };
 		5534F47D8B08EDD104FB1763 /* AuraAudit.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AuraAudit.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		555200CC35358A32C249CC58 /* AuraJourneyPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuraJourneyPersistence.swift; sourceTree = "<group>"; };
 		64771DAFF26EB60200AE1FD1 /* PhotoCaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoCaptureView.swift; sourceTree = "<group>"; };
+		65DB711A02ECF59EA6C5E5C9 /* SpectrumView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpectrumView.swift; sourceTree = "<group>"; };
+		6B3662028EB1650672050E2C /* JourneyConstellationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyConstellationView.swift; sourceTree = "<group>"; };
 		71453A12E68F1142AF134793 /* AuraAuditTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = AuraAuditTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		7365346284904FED92FD9F35 /* BackendModeProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackendModeProvider.swift; sourceTree = "<group>"; };
 		750F39EFDD0EAAF16422C00C /* AuraBackendClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuraBackendClient.swift; sourceTree = "<group>"; };
+		7EC4947EF17567C8371B5110 /* AuraJourneyStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuraJourneyStoreTests.swift; sourceTree = "<group>"; };
+		8897C4F4D2AEE08451FC6140 /* AuraJourney.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuraJourney.swift; sourceTree = "<group>"; };
 		8C4F5D36274173AF546F493A /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		8E190689E8192A894D2A51FF /* AuraAuditService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuraAuditService.swift; sourceTree = "<group>"; };
 		94E7C5DF2D3BB44964BC7167 /* InfoPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfoPanel.swift; sourceTree = "<group>"; };
 		953FBA6D00A5B36A65823070 /* CloudflareBackendClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudflareBackendClientTests.swift; sourceTree = "<group>"; };
 		A112A9805C769AD6CA7D0FFC /* AppRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRootView.swift; sourceTree = "<group>"; };
 		A8E14D6081FFF8E1A2041841 /* RemoteAuraAuditServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteAuraAuditServiceTests.swift; sourceTree = "<group>"; };
+		B16F3DA91DDA9482618EA417 /* AuraJourneyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuraJourneyStore.swift; sourceTree = "<group>"; };
 		B55D7A9C3DDE03DAD5133113 /* AuraOrb.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuraOrb.swift; sourceTree = "<group>"; };
 		C23387852C72560EAC63BC5D /* BackendConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackendConfiguration.swift; sourceTree = "<group>"; };
+		C2597716931B753E88FEED06 /* JournalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalView.swift; sourceTree = "<group>"; };
 		C26CE154829E76A742386848 /* AuraBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuraBackground.swift; sourceTree = "<group>"; };
 		C736E3D6E14FABBC6697D815 /* AuraAuditResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuraAuditResult.swift; sourceTree = "<group>"; };
 		CF9BE8384FAF22326C821D78 /* AuraRouteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuraRouteTests.swift; sourceTree = "<group>"; };
@@ -96,8 +110,17 @@
 				B55D7A9C3DDE03DAD5133113 /* AuraOrb.swift */,
 				4DFCDDD672EABFC050A86870 /* AuraTheme.swift */,
 				94E7C5DF2D3BB44964BC7167 /* InfoPanel.swift */,
+				6B3662028EB1650672050E2C /* JourneyConstellationView.swift */,
 			);
 			path = Components;
+			sourceTree = "<group>";
+		};
+		1B1824E5BB742ADBE284425B /* Spectrum */ = {
+			isa = PBXGroup;
+			children = (
+				65DB711A02ECF59EA6C5E5C9 /* SpectrumView.swift */,
+			);
+			path = Spectrum;
 			sourceTree = "<group>";
 		};
 		1DF55019D4B489D321528A1C /* Loading */ = {
@@ -114,9 +137,12 @@
 				B3E518C1CF8CD21277706E36 /* Capture */,
 				424418E048CDF5EECF817E7B /* Consent */,
 				71C258425193034D9ED7D16B /* Home */,
+				46DC24EDCC1AE3A052B7BEDA /* Journal */,
+				AE56BE5B7D4D9FC1B500FFC7 /* Journey */,
 				1DF55019D4B489D321528A1C /* Loading */,
 				BEB9D8DC38700E5936651863 /* Result */,
 				F120D10958043CE219A76B17 /* Settings */,
+				1B1824E5BB742ADBE284425B /* Spectrum */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -129,9 +155,18 @@
 			path = Consent;
 			sourceTree = "<group>";
 		};
+		46DC24EDCC1AE3A052B7BEDA /* Journal */ = {
+			isa = PBXGroup;
+			children = (
+				C2597716931B753E88FEED06 /* JournalView.swift */,
+			);
+			path = Journal;
+			sourceTree = "<group>";
+		};
 		55FD550E3DD79918F81FA841 /* AuraAuditTests */ = {
 			isa = PBXGroup;
 			children = (
+				7EC4947EF17567C8371B5110 /* AuraJourneyStoreTests.swift */,
 				CF9BE8384FAF22326C821D78 /* AuraRouteTests.swift */,
 				D9793FC0C845CF62577AB6CE /* BackendConfigurationTests.swift */,
 				F625A1BD0240BAA7A6F0C516 /* BackendModeProviderTests.swift */,
@@ -188,6 +223,7 @@
 			children = (
 				4C72481ED05266C96F21E3EA /* AuditMode.swift */,
 				C736E3D6E14FABBC6697D815 /* AuraAuditResult.swift */,
+				8897C4F4D2AEE08451FC6140 /* AuraJourney.swift */,
 				37E086352B67D68EA5FDDC15 /* AuraPhoto.swift */,
 			);
 			path = Models;
@@ -200,6 +236,14 @@
 				3B772E607EFA4864B3CB15C2 /* PrivacyInfo.xcprivacy */,
 			);
 			path = Support;
+			sourceTree = "<group>";
+		};
+		AE56BE5B7D4D9FC1B500FFC7 /* Journey */ = {
+			isa = PBXGroup;
+			children = (
+				B16F3DA91DDA9482618EA417 /* AuraJourneyStore.swift */,
+			);
+			path = Journey;
 			sourceTree = "<group>";
 		};
 		B3E518C1CF8CD21277706E36 /* Capture */ = {
@@ -240,6 +284,7 @@
 			children = (
 				8E190689E8192A894D2A51FF /* AuraAuditService.swift */,
 				750F39EFDD0EAAF16422C00C /* AuraBackendClient.swift */,
+				555200CC35358A32C249CC58 /* AuraJourneyPersistence.swift */,
 				C23387852C72560EAC63BC5D /* BackendConfiguration.swift */,
 				7365346284904FED92FD9F35 /* BackendModeProvider.swift */,
 				FCBE3299F093DC03C1AF2048 /* FaceValidationService.swift */,
@@ -340,6 +385,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				21305324D165CD09C856CDFC /* AuraJourneyStoreTests.swift in Sources */,
 				3B85BB617AD690D519C1D630 /* AuraRouteTests.swift in Sources */,
 				4B09AAA6A97405557B2BA714 /* BackendConfigurationTests.swift in Sources */,
 				FE6CDF2396B43CA5C532F18D /* BackendModeProviderTests.swift in Sources */,
@@ -363,6 +409,9 @@
 				269D77FEEF6E2136C039C999 /* AuraBackendClient.swift in Sources */,
 				90FA96331850C5EC9943D696 /* AuraBackground.swift in Sources */,
 				3D1FC50EB12B246634791175 /* AuraButtonStyle.swift in Sources */,
+				336E290DA5B5E28BC8292DA0 /* AuraJourney.swift in Sources */,
+				E8ACB1C73C39776F30A329CE /* AuraJourneyPersistence.swift in Sources */,
+				19EB64BCC5E2BDAC70F0DA58 /* AuraJourneyStore.swift in Sources */,
 				2DFEE7BA614A65EDBACF3A31 /* AuraOrb.swift in Sources */,
 				7ECC01D6F0522A2A16926269 /* AuraPhoto.swift in Sources */,
 				617840B5803196A4B7501083 /* AuraTheme.swift in Sources */,
@@ -372,11 +421,14 @@
 				8EF25EC421C7392E49F53D98 /* FaceValidationService.swift in Sources */,
 				D3B6FDA2B9F0370AD9853C55 /* HomeView.swift in Sources */,
 				EB89FACD3CDBB1645E2F36D1 /* InfoPanel.swift in Sources */,
+				CEDFAAE95605A5E825BAB51A /* JournalView.swift in Sources */,
+				BC7DB53B3C7EB66F55756EF5 /* JourneyConstellationView.swift in Sources */,
 				03E0F3CFB2869818000E510A /* LoadingView.swift in Sources */,
 				FA25CE37961D50C88AEE359B /* PhotoCaptureView.swift in Sources */,
 				8C6067C8D0B23B9089CF5AD4 /* ResultView.swift in Sources */,
 				0DA07DF0A15EBC0858B08D20 /* SettingsView.swift in Sources */,
 				01D8ADD8DFBBEEC340AEC57C /* ShareCardRenderer.swift in Sources */,
+				F831F3B5FB6695F66260E639 /* SpectrumView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

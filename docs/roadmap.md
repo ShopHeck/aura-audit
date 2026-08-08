@@ -5,6 +5,7 @@
 - The SwiftUI app is configured for the production Cloudflare Worker.
 - GPT-4.1-mini audit generation is verified through the authenticated AI Gateway binding.
 - D1, KV, R2, rate limiting, schema validation, and the local safety fallback are deployed.
+- Aura Journey local journaling, seven-day momentum, side-quest completion, and the collectible Spectrum are implemented.
 - Milestones 4 and 5 still require Apple, Google, and App Store account work.
 
 ## Milestone 1 - Static iOS Prototype
@@ -28,6 +29,13 @@
 - [x] Store only non-image audit metadata.
 - [x] Disable AI payload logging and caching for selfie requests.
 - [x] Rate-limit audit generation per client IP.
+
+## Milestone 3.5 - Healthy Retention
+- [x] Save generated results locally without persisting selfies.
+- [x] Add a pressure-free seven-day momentum instrument.
+- [x] Add a private Aura Journal with lightweight palette patterns.
+- [x] Add side-quest completion feedback and the Aura Spectrum collection.
+- [x] Add an in-app control to clear the local Journey.
 
 ## Milestone 4 - Monetization
 - Add StoreKit product: app.auraaudit.premium.lifetime.
