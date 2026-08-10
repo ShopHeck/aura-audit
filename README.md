@@ -86,9 +86,11 @@ xcodebuild \
   build
 ```
 
-## GitHub iOS build automation
+## GitHub iOS build and TestFlight automation
 
-When a pull request into `main` is merged, `.github/workflows/ios-build-after-merge.yml` checks out the exact merge commit, selects Xcode 26.5, regenerates the Xcode project, verifies generated files are committed, and runs the iOS tests on an iPhone 17 Pro simulator. The workflow can also be started manually from the GitHub Actions tab for recovery or validation.
+When a pull request into `main` is merged, `.github/workflows/ios-build-after-merge.yml` checks out the exact merge commit, selects Xcode 26.5, regenerates the Xcode project, verifies generated files are committed, and runs the iOS tests on an iPhone 17 Pro simulator. After tests pass, a serialized deployment job uses the dedicated `testflight` environment to create an automatically signed Release archive and upload it to App Store Connect with a unique CI build number.
+
+The workflow can also be started manually from the GitHub Actions tab. Apple credentials are not committed to this repository; the required environment variable, secret names, account setup, and first-upload checklist are documented in [`docs/testflight-ci-setup.md`](docs/testflight-ci-setup.md).
 
 ## iOS backend mode
 

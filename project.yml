@@ -18,8 +18,8 @@ targets:
       path: AuraAudit/Support/Info.plist
       properties:
         CFBundleDisplayName: Aura Audit
-        CFBundleShortVersionString: "1.0"
-        CFBundleVersion: "1"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         LSRequiresIPhoneOS: true
         NSCameraUsageDescription: Aura Audit may let you take a selfie for a fictional entertainment result. Camera images are not stored by default.
         NSPhotoLibraryUsageDescription: Aura Audit lets you choose a selfie for a fictional entertainment result. Photos are not stored by default.
