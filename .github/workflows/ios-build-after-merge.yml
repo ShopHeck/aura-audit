@@ -174,13 +174,16 @@ jobs:
             CURRENT_PROJECT_VERSION="$build_number" \
             archive
 
-      - name: Verify archived identity and version
+      - name: Verify archived identity, version, and app icon
         run: |
           set -euo pipefail
 
           app_info="$AURA_ARCHIVE_PATH/Products/Applications/AuraAudit.app/Info.plist"
+          app_directory="${app_info%/Info.plist}"
           archived_bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app_info")
           archived_build=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app_info")
+          archived_icon_name=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconName' "$app_info")
+          required_icon="$app_directory/AppIcon60x60@2x.png"
 
           if [[ "$archived_bundle_id" != 'com.heckholdings.auraaudit' ]]; then
             echo "::error::Unexpected archived bundle identifier: $archived_bundle_id"
@@ -189,6 +192,30 @@ jobs:
 
           if [[ "$archived_build" != "$AURA_BUILD_NUMBER" ]]; then
             echo "::error::Expected build $AURA_BUILD_NUMBER but archived $archived_build"
+            exit 1
+          fi
+
+          if [[ "$archived_icon_name" != 'AppIcon' ]]; then
+            echo "::error::Expected CFBundleIconName to be AppIcon but found: $archived_icon_name"
+            exit 1
+          fi
+
+          if [[ ! -s "$required_icon" ]]; then
+            echo "::error::Archived app is missing the required 120x120 iPhone icon"
+            exit 1
+          fi
+
+          icon_width=$(sips -g pixelWidth "$required_icon" | awk '/pixelWidth/ { print $2 }')
+          icon_height=$(sips -g pixelHeight "$required_icon" | awk '/pixelHeight/ { print $2 }')
+          icon_has_alpha=$(sips -g hasAlpha "$required_icon" | awk '/hasAlpha/ { print $2 }')
+
+          if [[ "$icon_width" != '120' || "$icon_height" != '120' ]]; then
+            echo "::error::Required iPhone icon is ${icon_width}x${icon_height}; expected 120x120"
+            exit 1
+          fi
+
+          if [[ "$icon_has_alpha" != 'no' ]]; then
+            echo "::error::App Store icon must not contain an alpha channel"
             exit 1
           fi
 

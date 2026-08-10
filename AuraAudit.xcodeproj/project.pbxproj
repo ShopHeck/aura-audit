@@ -35,6 +35,7 @@
 		90DE13423B9FD41D89CEA435 /* BackendConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = C23387852C72560EAC63BC5D /* BackendConfiguration.swift */; };
 		90FA96331850C5EC9943D696 /* AuraBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = C26CE154829E76A742386848 /* AuraBackground.swift */; };
 		A1FF791F2C00A96DF3B64A63 /* RemoteAuraAuditServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8E14D6081FFF8E1A2041841 /* RemoteAuraAuditServiceTests.swift */; };
+		B3BE4FF3D48323A8F737EB94 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C176423A763D9098FC850389 /* Assets.xcassets */; };
 		BC7DB53B3C7EB66F55756EF5 /* JourneyConstellationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B3662028EB1650672050E2C /* JourneyConstellationView.swift */; };
 		CEDFAAE95605A5E825BAB51A /* JournalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2597716931B753E88FEED06 /* JournalView.swift */; };
 		D3B6FDA2B9F0370AD9853C55 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C4F5D36274173AF546F493A /* HomeView.swift */; };
@@ -89,6 +90,7 @@
 		A8E14D6081FFF8E1A2041841 /* RemoteAuraAuditServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteAuraAuditServiceTests.swift; sourceTree = "<group>"; };
 		B16F3DA91DDA9482618EA417 /* AuraJourneyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuraJourneyStore.swift; sourceTree = "<group>"; };
 		B55D7A9C3DDE03DAD5133113 /* AuraOrb.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuraOrb.swift; sourceTree = "<group>"; };
+		C176423A763D9098FC850389 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C23387852C72560EAC63BC5D /* BackendConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackendConfiguration.swift; sourceTree = "<group>"; };
 		C2597716931B753E88FEED06 /* JournalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalView.swift; sourceTree = "<group>"; };
 		C26CE154829E76A742386848 /* AuraBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuraBackground.swift; sourceTree = "<group>"; };
@@ -102,6 +104,14 @@
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		06725873A84FFB8DC3E44242 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				C176423A763D9098FC850389 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
 		130B1C2D9481F89BA0B92E90 /* Components */ = {
 			isa = PBXGroup;
 			children = (
@@ -212,6 +222,7 @@
 				130B1C2D9481F89BA0B92E90 /* Components */,
 				40AF529CDE72F68B6DD4073A /* Features */,
 				961B8C38D8773904512C161D /* Models */,
+				06725873A84FFB8DC3E44242 /* Resources */,
 				F496C08E613F90D3B32D5D2B /* Services */,
 				993FCA670D7E5FFA6C0F04AE /* Support */,
 			);
@@ -374,6 +385,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B3BE4FF3D48323A8F737EB94 /* Assets.xcassets in Resources */,
 				61F19C41FFC8BD0952E6E0B5 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
