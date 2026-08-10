@@ -1,4 +1,4 @@
-name: iOS Build After Merge
+name: iOS Build and TestFlight After Merge
 
 on:
   pull_request:
@@ -6,6 +6,12 @@ on:
       - main
     types:
       - closed
+    paths:
+      - .github/workflows/ios-build-after-merge.yml
+      - AuraAudit/**
+      - AuraAuditTests/**
+      - ci/**
+      - project.yml
   workflow_dispatch:
 
 permissions:
@@ -65,3 +71,161 @@ jobs:
           path: ${{ runner.temp }}/AuraAuditTests.xcresult
           if-no-files-found: ignore
           retention-days: 7
+
+  upload-testflight:
+    name: Archive and upload TestFlight build
+    needs: build-and-test
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 45
+    environment:
+      name: testflight
+      url: https://appstoreconnect.apple.com/apps
+    concurrency:
+      group: aura-audit-testflight-upload
+      cancel-in-progress: false
+
+    steps:
+      - name: Check out tested merge commit
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+
+      - name: Select Xcode 26.5
+        run: sudo xcode-select --switch /Applications/Xcode_26.5.app/Contents/Developer
+
+      - name: Install XcodeGen
+        run: |
+          brew install xcodegen
+          xcodegen --version
+
+      - name: Generate and verify Xcode project
+        run: |
+          xcodegen generate
+          git diff --exit-code -- AuraAudit.xcodeproj AuraAudit/Support/Info.plist
+
+      - name: Validate TestFlight configuration
+        env:
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY_BASE64 }}
+        run: |
+          set -euo pipefail
+
+          missing=()
+          for name in \
+            APPLE_TEAM_ID \
+            APP_STORE_CONNECT_KEY_ID \
+            APP_STORE_CONNECT_ISSUER_ID \
+            APP_STORE_CONNECT_PRIVATE_KEY_BASE64
+          do
+            if [[ -z "${!name:-}" ]]; then
+              missing+=("$name")
+            fi
+          done
+
+          if (( ${#missing[@]} > 0 )); then
+            printf '::error::Missing TestFlight environment configuration: %s\n' "${missing[*]}"
+            exit 1
+          fi
+
+      - name: Prepare App Store Connect authentication key
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY_BASE64 }}
+        run: |
+          set -euo pipefail
+
+          key_directory="$RUNNER_TEMP/app-store-connect-private-keys"
+          key_path="$key_directory/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8"
+          mkdir -p "$key_directory"
+          umask 077
+          printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY_BASE64" | /usr/bin/base64 -D > "$key_path"
+          test -s "$key_path"
+          echo "ASC_KEY_PATH=$key_path" >> "$GITHUB_ENV"
+
+      - name: Archive signed release build
+        env:
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+
+          archive_path="$RUNNER_TEMP/AuraAudit.xcarchive"
+          build_number="${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
+          echo "AURA_ARCHIVE_PATH=$archive_path" >> "$GITHUB_ENV"
+          echo "AURA_BUILD_NUMBER=$build_number" >> "$GITHUB_ENV"
+
+          xcodebuild \
+            -project AuraAudit.xcodeproj \
+            -scheme AuraAudit \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$archive_path" \
+            -resultBundlePath "$RUNNER_TEMP/AuraAuditArchive.xcresult" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$APP_STORE_CONNECT_KEY_ID" \
+            -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION="$build_number" \
+            archive
+
+      - name: Verify archived identity and version
+        run: |
+          set -euo pipefail
+
+          app_info="$AURA_ARCHIVE_PATH/Products/Applications/AuraAudit.app/Info.plist"
+          archived_bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app_info")
+          archived_build=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app_info")
+
+          if [[ "$archived_bundle_id" != 'com.heckholdings.auraaudit' ]]; then
+            echo "::error::Unexpected archived bundle identifier: $archived_bundle_id"
+            exit 1
+          fi
+
+          if [[ "$archived_build" != "$AURA_BUILD_NUMBER" ]]; then
+            echo "::error::Expected build $AURA_BUILD_NUMBER but archived $archived_build"
+            exit 1
+          fi
+
+      - name: Export and upload to TestFlight
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+
+          xcodebuild \
+            -exportArchive \
+            -archivePath "$AURA_ARCHIVE_PATH" \
+            -exportPath "$RUNNER_TEMP/TestFlightExport" \
+            -exportOptionsPlist ci/ExportOptions-TestFlight.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$APP_STORE_CONNECT_KEY_ID" \
+            -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID"
+
+          echo "Build $AURA_BUILD_NUMBER was accepted for App Store Connect processing."
+
+      - name: Remove App Store Connect authentication key
+        if: always()
+        run: |
+          if [[ -n "${ASC_KEY_PATH:-}" && -f "$ASC_KEY_PATH" ]]; then
+            rm -f -- "$ASC_KEY_PATH"
+          fi
+
+      - name: Upload archive diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: AuraAudit-TestFlight-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/AuraAuditArchive.xcresult
+            ${{ runner.temp }}/TestFlightExport/DistributionSummary.plist
+            ${{ runner.temp }}/TestFlightExport/ExportOptions.plist
+          if-no-files-found: ignore
+          retention-days: 14
