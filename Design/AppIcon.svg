@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="background" cx="34%" cy="25%" r="92%">
+      <stop offset="0" stop-color="#33205f"/>
+      <stop offset="0.5" stop-color="#151126"/>
+      <stop offset="1" stop-color="#090911"/>
+    </radialGradient>
+    <radialGradient id="orb" cx="35%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.13" stop-color="#7fffe5"/>
+      <stop offset="0.45" stop-color="#8e56ff"/>
+      <stop offset="0.76" stop-color="#ff5e3d"/>
+      <stop offset="1" stop-color="#ffca47"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#23e0c2"/>
+      <stop offset="0.48" stop-color="#9157ff"/>
+      <stop offset="1" stop-color="#ff5e3d"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="34"/>
+    </filter>
+    <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#background)"/>
+  <circle cx="512" cy="520" r="318" fill="#8e56ff" opacity="0.2" filter="url(#glow)"/>
+  <circle cx="512" cy="520" r="344" fill="none" stroke="url(#ring)" stroke-width="18" opacity="0.88"/>
+  <circle cx="512" cy="520" r="275" fill="url(#orb)"/>
+  <circle cx="512" cy="520" r="210" fill="none" stroke="#ffffff" stroke-width="9" opacity="0.48"/>
+  <ellipse cx="428" cy="410" rx="116" ry="82" fill="#ffffff" opacity="0.24" filter="url(#softGlow)"/>
+
+  <g fill="#ffffff">
+    <path d="M512 344 C523 414 548 439 618 450 C548 461 523 486 512 556 C501 486 476 461 406 450 C476 439 501 414 512 344 Z"/>
+    <path d="M651 535 C658 575 673 590 713 597 C673 604 658 619 651 659 C644 619 629 604 589 597 C629 590 644 575 651 535 Z" opacity="0.92"/>
+    <path d="M385 577 C390 606 401 617 430 622 C401 627 390 638 385 667 C380 638 369 627 340 622 C369 617 380 606 385 577 Z" opacity="0.78"/>
+  </g>
+</svg>
