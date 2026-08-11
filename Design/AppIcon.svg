@@ -1,40 +1,54 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
-    <radialGradient id="background" cx="34%" cy="25%" r="92%">
-      <stop offset="0" stop-color="#33205f"/>
-      <stop offset="0.5" stop-color="#151126"/>
-      <stop offset="1" stop-color="#090911"/>
+    <radialGradient id="background" cx="34%" cy="24%" r="96%">
+      <stop offset="0" stop-color="#30205a"/>
+      <stop offset="0.46" stop-color="#171128"/>
+      <stop offset="1" stop-color="#08080f"/>
     </radialGradient>
-    <radialGradient id="orb" cx="35%" cy="28%" r="78%">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="0.13" stop-color="#7fffe5"/>
-      <stop offset="0.45" stop-color="#8e56ff"/>
-      <stop offset="0.76" stop-color="#ff5e3d"/>
-      <stop offset="1" stop-color="#ffca47"/>
-    </radialGradient>
-    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#23e0c2"/>
-      <stop offset="0.48" stop-color="#9157ff"/>
-      <stop offset="1" stop-color="#ff5e3d"/>
+    <linearGradient id="spectrum" x1="0.08" y1="0.08" x2="0.9" y2="0.92">
+      <stop offset="0" stop-color="#33e1c5"/>
+      <stop offset="0.34" stop-color="#725cff"/>
+      <stop offset="0.64" stop-color="#b844e6"/>
+      <stop offset="0.84" stop-color="#ff5e3d"/>
+      <stop offset="1" stop-color="#ffc747"/>
     </linearGradient>
-    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
-      <feGaussianBlur stdDeviation="34"/>
+    <radialGradient id="lens" cx="38%" cy="30%" r="82%">
+      <stop offset="0" stop-color="#29204c"/>
+      <stop offset="0.55" stop-color="#161226"/>
+      <stop offset="1" stop-color="#090910"/>
+    </radialGradient>
+    <radialGradient id="highlight" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.36"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="halo" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="32"/>
     </filter>
-    <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
-      <feGaussianBlur stdDeviation="12"/>
+    <filter id="starGlow" x="-70%" y="-70%" width="240%" height="240%">
+      <feGaussianBlur stdDeviation="15"/>
     </filter>
+    <clipPath id="discClip">
+      <circle cx="512" cy="512" r="338"/>
+    </clipPath>
   </defs>
 
   <rect width="1024" height="1024" fill="url(#background)"/>
-  <circle cx="512" cy="520" r="318" fill="#8e56ff" opacity="0.2" filter="url(#glow)"/>
-  <circle cx="512" cy="520" r="344" fill="none" stroke="url(#ring)" stroke-width="18" opacity="0.88"/>
-  <circle cx="512" cy="520" r="275" fill="url(#orb)"/>
-  <circle cx="512" cy="520" r="210" fill="none" stroke="#ffffff" stroke-width="9" opacity="0.48"/>
-  <ellipse cx="428" cy="410" rx="116" ry="82" fill="#ffffff" opacity="0.24" filter="url(#softGlow)"/>
 
-  <g fill="#ffffff">
-    <path d="M512 344 C523 414 548 439 618 450 C548 461 523 486 512 556 C501 486 476 461 406 450 C476 439 501 414 512 344 Z"/>
-    <path d="M651 535 C658 575 673 590 713 597 C673 604 658 619 651 659 C644 619 629 604 589 597 C629 590 644 575 651 535 Z" opacity="0.92"/>
-    <path d="M385 577 C390 606 401 617 430 622 C401 627 390 638 385 667 C380 638 369 627 340 622 C369 617 380 606 385 577 Z" opacity="0.78"/>
+  <circle cx="512" cy="526" r="365" fill="#8059ff" opacity="0.24" filter="url(#halo)"/>
+  <circle cx="512" cy="512" r="354" fill="none" stroke="url(#spectrum)" stroke-width="22" opacity="0.72"/>
+  <circle cx="512" cy="512" r="328" fill="url(#spectrum)"/>
+
+  <g clip-path="url(#discClip)">
+    <circle cx="350" cy="330" r="225" fill="#53f2d4" opacity="0.28" filter="url(#halo)"/>
+    <circle cx="690" cy="680" r="235" fill="#ff703f" opacity="0.34" filter="url(#halo)"/>
+    <ellipse cx="403" cy="342" rx="190" ry="140" fill="url(#highlight)"/>
   </g>
+
+  <circle cx="512" cy="512" r="222" fill="url(#lens)"/>
+  <circle cx="512" cy="512" r="222" fill="none" stroke="#ffffff" stroke-width="7" opacity="0.18"/>
+
+  <path d="M512 342 C530 456 568 494 682 512 C568 530 530 568 512 682 C494 568 456 530 342 512 C456 494 494 456 512 342 Z"
+        fill="#ffffff" opacity="0.26" filter="url(#starGlow)"/>
+  <path d="M512 342 C530 456 568 494 682 512 C568 530 530 568 512 682 C494 568 456 530 342 512 C456 494 494 456 512 342 Z"
+        fill="#ffffff"/>
 </svg>
